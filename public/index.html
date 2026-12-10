@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新纪元 3D · 中文 AI 家装与全景空间建模工作台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1d1f'/%3E%3Ccircle cx='20' cy='32' r='7' fill='%23c9302c'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%231e5aa8'/%3E%3Ccircle cx='44' cy='32' r='7' fill='%23e2b714'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/vendor/three/build/three.module.js",
+        "three/addons/": "/vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="theme-light">
+  <!-- 全屏沉浸式舞台（100vw × 100vh，零常驻侧栏遮挡） -->
+  <main class="viewport">
+    <!-- 1) 3D 沉浸漫游 -->
+    <section class="stage-pane active" id="pane-view3d">
+      <div id="threeContainer" class="three-host"></div>
+      <div class="subtle-coord" id="hudCoords">16.6 × 12.8m · 现代包豪斯黑白极简 · 悬停查看材质与隔音工艺</div>
+    </section>
+
+    <!-- 2) 2D 中文建筑蓝图 -->
+    <section class="stage-pane" id="pane-plan2d">
+      <div class="plan-surface">
+        <svg id="planSvg" viewBox="-60 -60 1780 1400" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <!-- 蓝图悬浮图层胶囊（点击展开） -->
+      <div class="plan-layer-float">
+        <button class="glass-chip" id="btnToggleLayers">图层筛选</button>
+        <div class="glass-popover hidden" id="layerPopover">
+          <label class="pop-check"><input type="checkbox" id="layerRooms" checked /> <span>分区大砖与面积</span></label>
+          <label class="pop-check"><input type="checkbox" id="layerAcoustics" checked /> <span>隔音墙等级标注</span></label>
+          <label class="pop-check"><input type="checkbox" id="layerLights" checked /> <span>无主灯散灯点位</span></label>
+          <label class="pop-check"><input type="checkbox" id="layerSmart" checked /> <span>智能家居与上下水</span></label>
+          <label class="pop-check"><input type="checkbox" id="layerRobot" checked /> <span>扫地机通行路径</span></label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) Cycles 写实成片画廊 -->
+    <section class="stage-pane scroll-pane" id="pane-gallery">
+      <div class="page-container">
+        <header class="page-head">
+          <div>
+            <h1>写实渲染成片</h1>
+            <p>Blender 4.2.9 Cycles AgX 光线追踪 · 南向全景大阳台 / 隐形家政洗烘 / 哑光大砖 / 无主灯氛围</p>
+          </div>
+          <div class="page-head-actions">
+            <span class="status-note" id="renderStatusText">就绪</span>
+            <button class="glass-btn" id="btnRefreshGallery">刷新</button>
+          </div>
+        </header>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </section>
+
+    <!-- 4) AI 专业规范体检 -->
+    <section class="stage-pane scroll-pane" id="pane-audit">
+      <div class="page-container narrow" id="auditWrap">
+        <div class="loading-box">正在加载人体工学与规范体检报告...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 顶部极简悬浮液态毛玻璃导航胶囊 -->
+  <header class="top-capsule glass-surface">
+    <div class="brand-pill" title="新纪元 3D · 现代包豪斯全景视野旗舰工作台">
+      <span class="b-dot red"></span>
+      <span class="b-dot blue"></span>
+      <span class="b-dot yellow"></span>
+      <span class="brand-name">新纪元 3D</span>
+    </div>
+
+    <nav class="segmented" role="tablist">
+      <button class="seg-btn active" data-tab="view3d">3D 漫游</button>
+      <button class="seg-btn" data-tab="plan2d">2D 蓝图</button>
+      <button class="seg-btn" data-tab="gallery">写实成片</button>
+      <button class="seg-btn" data-tab="audit">规范体检</button>
+    </nav>
+
+    <div class="top-icons">
+      <button class="icon-pill" id="btnMcpInfo" title="本地 MCP 协同服务">
+        <span class="mcp-dot" id="mcpDot"></span>
+        <span class="icon-lbl" id="mcpLabel">MCP</span>
+      </button>
+      <button class="icon-pill" id="btnAiConfig" title="多模型与 API 设置" aria-label="模型设置">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 底部 Apple 风格液态毛玻璃悬浮 Dock（全部点击展开、点画布或按 Esc 自动收起） -->
+  <div class="dock-anchor">
+    <!-- 1) 点击「视角」展开的悬浮卡片 -->
+    <div class="dock-popover glass-surface hidden" id="popCameras">
+      <div class="pop-header">
+        <span>空间视角导览</span>
+        <span class="pop-sub">点击平滑飞入 · 自动收起</span>
+      </div>
+      <div class="cam-pill-grid" id="camButtons">
+        <button class="cam-pill featured" data-cam="balcony">南向全景大阳台</button>
+        <button class="cam-pill" data-cam="living">270° 客厅一体化</button>
+        <button class="cam-pill active" data-cam="cutaway">全屋俯视剖切</button>
+        <button class="cam-pill" data-cam="balcony_laundry">隐形洗烘与杂物柜</button>
+        <button class="cam-pill" data-cam="foyer">玄关与三分离客卫</button>
+        <button class="cam-pill" data-cam="kitchen">半开放玻璃厨房</button>
+        <button class="cam-pill" data-cam="dining">不锈钢餐桌与基站</button>
+        <button class="cam-pill" data-cam="master">南向奢阔主卧</button>
+        <button class="cam-pill" data-cam="closet">U形透明感应衣帽间</button>
+        <button class="cam-pill" data-cam="mbath">无淋浴智能主卫</button>
+        <button class="cam-pill" data-cam="study">投影电竞书房</button>
+      </div>
+    </div>
+
+    <!-- 2) 点击「布局与样式」展开的三段式悬浮卡片 -->
+    <div class="dock-popover dock-popover-wide glass-surface hidden" id="popDesign">
+      <div class="pop-header">
+        <span>布局、风格与家具建模</span>
+        <div class="mini-segmented" id="designTabs">
+          <button class="mini-seg active" data-dtab="layouts">可选户型</button>
+          <button class="mini-seg" data-dtab="styles">基础风格</button>
+          <button class="mini-seg" data-dtab="inspirations">风格灵感</button>
+          <button class="mini-seg" data-dtab="furniture">快速家具</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: 可选户型布局 -->
+      <div class="design-pane active" id="dpane-layouts">
+        <div class="layout-card-list" id="layoutList"></div>
+        <div class="pane-foot-bar">
+          <span class="foot-hint">切换后 3D 场景与 2D 蓝图实时热重建</span>
+          <button class="glass-btn tiny" id="btnResetLayout">恢复默认布局</button>
+        </div>
+      </div>
+
+      <!-- Tab 2: 基础风格样式 -->
+      <div class="design-pane" id="dpane-styles">
+        <div class="style-grid" id="styleGrid"></div>
+        <div class="pane-foot-bar">
+          <span class="foot-hint">实时替换全屋 PBR 材质、色板与灯光色温</span>
+        </div>
+      </div>
+
+      <!-- Tab 2.5: 家装风格灵感图库 -->
+      <div class="design-pane" id="dpane-inspirations">
+        <div class="insp-grid" id="inspGrid"></div>
+        <div class="pane-foot-bar">
+          <span class="foot-hint">精选包豪斯 / 安藤清水 / 侘寂 / 不锈钢 / 意式 / 北欧 6 套高定风格参考，支持一键套用或送入以图建模</span>
+        </div>
+      </div>
+
+      <!-- Tab 3: 快速家具建模 -->
+      <div class="design-pane" id="dpane-furniture">
+        <div class="tpl-cat-bar" id="tplCatBar">
+          <button class="tpl-cat active" data-fcat="all">全部</button>
+          <button class="tpl-cat" data-fcat="living">客厅</button>
+          <button class="tpl-cat" data-fcat="kitchen">厨餐</button>
+          <button class="tpl-cat" data-fcat="bedroom">卧室</button>
+          <button class="tpl-cat" data-fcat="study">书房</button>
+          <button class="tpl-cat" data-fcat="decor">玄关与软装</button>
+        </div>
+        <div class="tpl-grid" id="furnitureTplGrid"></div>
+
+        <details class="custom-furn-details" id="customFurnDetails">
+          <summary>自定义参数化家具（长宽高 / 离地净空 / 房间 / 材质）</summary>
+          <form class="custom-furn-form" id="customFurnForm">
+            <div class="cf-row">
+              <input type="text" id="cfName" placeholder="家具名称（如：镀铬弧形落地灯）" required />
+              <select id="cfRoom"></select>
+            </div>
+            <div class="cf-row cf-dims">
+              <label><span>长(m)</span><input type="number" id="cfW" step="0.01" min="0.1" max="5" value="1.20" /></label>
+              <label><span>宽(m)</span><input type="number" id="cfD" step="0.01" min="0.1" max="4" value="0.65" /></label>
+              <label><span>高(m)</span><input type="number" id="cfH" step="0.01" min="0.05" max="2.8" value="0.78" /></label>
+              <label><span>净空(mm)</span><input type="number" id="cfClear" step="1" min="0" max="600" value="160" /></label>
+            </div>
+            <div class="cf-row">
+              <select id="cfKind">
+                <option value="sideboard_cabinet">极简边柜 / 收纳柜</option>
+                <option value="lounge_chair">包豪斯休闲躺椅</option>
+                <option value="low_sofa">低矮高脚模块沙发</option>
+                <option value="steel_dining_table">拉丝不锈钢桌</option>
+                <option value="coffee_table">岩板低茶几</option>
+                <option value="sculptural_plant">雕塑感大型绿植</option>
+                <option value="floor_lamp">极简落地灯</option>
+                <option value="bookshelf">哑黑方钢书架</option>
+                <option value="kitchen_island">岩板社交中岛</option>
+              </select>
+              <select id="cfMaterial">
+                <option value="哑黑阳极氧化铝 + 极简微水泥哑光面板">哑黑金属 + 微水泥</option>
+                <option value="5mm 实心拉丝 304 不锈钢 + 哑黑钢架">拉丝 304 不锈钢</option>
+                <option value="哑黑头层苯胺皮 + 镜面镀铬钢管">哑黑皮质 + 镀铬</option>
+                <option value="雪山白哑光微晶岩板 + 极窄黑钢">雪山白岩板 + 黑钢</option>
+                <option value="淡茶灰钢化玻璃 + 哑黑铝框">淡茶灰透明玻璃</option>
+              </select>
+              <input type="color" id="cfColor" value="#202226" title="主色调" />
+            </div>
+            <div class="cf-actions">
+              <button type="submit" class="glass-btn solid tiny">立即生成放入 3D</button>
+            </div>
+          </form>
+        </details>
+
+        <div class="custom-list-bar" id="customFurnBar">
+          <div class="custom-list-head">
+            <span id="customFurnCount">已添加自定义家具（0）</span>
+            <div class="custom-list-btns">
+              <button class="glass-btn tiny" id="btnUndoFurn" title="撤销最近添加的自定义家具">撤销上一件</button>
+            </div>
+          </div>
+          <div class="custom-furn-chips" id="customFurnChips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3) 点击「控制」展开的 Apple Control Center 卡片 -->
+    <div class="dock-popover glass-surface hidden" id="popControls">
+      <div class="pop-header">
+        <span>场景实时交互</span>
+        <span class="pop-sub">即时联动 3D 模型</span>
+      </div>
+      <div class="ctrl-grid">
+        <label class="ctrl-tile">
+          <input type="checkbox" id="chkBalconyDoor" checked />
+          <div class="ctrl-tile-inner">
+            <span class="ctrl-title">阳台全景口袋门</span>
+            <span class="ctrl-desc">开启一体化 / 闭合保温</span>
+          </div>
+        </label>
+        <label class="ctrl-tile">
+          <input type="checkbox" id="chkNight" />
+          <div class="ctrl-tile-inner">
+            <span class="ctrl-title">夜间无主灯</span>
+            <span class="ctrl-desc">散灯与 3000K 洗墙暖光</span>
+          </div>
+        </label>
+        <label class="ctrl-tile">
+          <input type="checkbox" id="chkTvDrawer" checked />
+          <div class="ctrl-tile-inner">
+            <span class="ctrl-title">抽拉电视柜</span>
+            <span class="ctrl-desc">展开 / 齐平收起</span>
+          </div>
+        </label>
+        <label class="ctrl-tile">
+          <input type="checkbox" id="chkClosetOpen" checked />
+          <div class="ctrl-tile-inner">
+            <span class="ctrl-title">衣柜开门弱光</span>
+            <span class="ctrl-desc">3000K 感应亮灯</span>
+          </div>
+        </label>
+        <label class="ctrl-tile">
+          <input type="checkbox" id="chkStudyBlind" />
+          <div class="ctrl-tile-inner">
+            <span class="ctrl-title">书房遮光投影</span>
+            <span class="ctrl-desc">降帘切换 120 寸暗房</span>
+          </div>
+        </label>
+        <label class="ctrl-tile">
+          <input type="checkbox" id="chkRobotPath" />
+          <div class="ctrl-tile-inner">
+            <span class="ctrl-title">扫地机通道</span>
+            <span class="ctrl-desc">全屋净空路径</span>
+          </div>
+        </label>
+        <label class="ctrl-tile ctrl-tile-span2">
+          <input type="checkbox" id="chkCeiling" />
+          <div class="ctrl-tile-inner">
+            <span class="ctrl-title">平顶无主灯吊顶</span>
+            <span class="ctrl-desc">显示平顶与深杯磁吸轨道 / 剖切屋顶俯瞰全屋</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- 极简 6 键悬浮 Dock 胶囊 -->
+    <nav class="floating-dock glass-surface" aria-label="主操作栏">
+      <button class="dock-btn" id="dockCameras" data-pop="popCameras">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>视角</span>
+      </button>
+      <button class="dock-btn" id="dockDesign" data-pop="popDesign">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>布局与样式</span>
+      </button>
+      <button class="dock-btn" id="dockAi">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+        <span>AI 建模</span>
+      </button>
+      <button class="dock-btn" id="dockControls" data-pop="popControls">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        <span>控制</span>
+      </button>
+      <span class="dock-sep"></span>
+      <button class="dock-btn" id="dockTheme" title="切换昼间日光 / 夜间无主灯氛围">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        <span id="dockThemeLbl">日 / 夜</span>
+      </button>
+      <button class="dock-btn" id="btnOpenNative" title="在原生 3D New Era AI 桌面编辑器打开">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>原生端</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 点击「AI 建模」优雅滑出的右侧悬浮毛玻璃浮窗（默认完全收起！） -->
+  <aside class="ai-sheet glass-surface collapsed" id="aiSheet">
+    <div class="ai-sheet-head">
+      <div class="ai-head-left">
+        <div class="ai-sheet-title">AI 多模态空间建模</div>
+        <div class="ai-head-controls">
+          <select id="aiModelSelect" class="model-select" title="选择 AI 建模引擎"></select>
+          <button class="skill-entry-btn" id="btnToggleSkills" title="打开 Skill 技能库与导出 SKILL.md">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Skill 库</span>
+          </button>
+        </div>
+      </div>
+      <button class="circle-close" id="btnCloseAiSheet" aria-label="收起 AI">×</button>
+    </div>
+
+    <!-- Skill 技能库视图（点击「Skill 库」展开，覆盖聊天区，保持零杂乱） -->
+    <div class="skill-drawer hidden" id="skillDrawer">
+      <div class="skill-drawer-bar">
+        <span class="skill-drawer-title">平台 Skill 技能库</span>
+        <div class="skill-drawer-actions">
+          <button class="glass-btn tiny" id="btnNewSkill">+ 新建</button>
+          <button class="glass-btn solid tiny" id="btnExportSkillMd">导出 SKILL.md</button>
+          <button class="glass-btn tiny" id="btnCloseSkillDrawer">返回对话</button>
+        </div>
+      </div>
+      <div class="skill-list" id="skillList"></div>
+    </div>
+
+    <!-- 对话视图 -->
+    <div class="ai-chat-body" id="aiChatBody">
+      <div class="quick-strip">
+        <button class="q-pill" data-skill="balcony_panorama_tour">南向全景阳台</button>
+        <button class="q-pill" data-q="在南向全景阳台放一把1.6m镀铬哑黑包豪斯躺椅，离地180mm">放阳台躺椅</button>
+        <button class="q-pill" data-skill="lighting_day_night_master">夜间无主灯</button>
+        <button class="q-pill" data-skill="ergonomics_robot_audit">扫地机体检</button>
+      </div>
+
+      <div class="chat-log" id="chatLog">
+        <div class="msg ai">
+          <div class="msg-body">
+            你好！已载入 <strong>V3 现代包豪斯全景南阳台旗舰版（16.6×12.8m）</strong>。<br/><br/>
+            支持<strong>拖拽/上传参考图 + 中文提示词</strong>直接生风格或生成 3D 家具，也可点击上方 <strong>Skill 库</strong>一键触发专业技能或导出标准 <code>SKILL.md</code>。
+          </div>
+        </div>
+      </div>
+
+      <!-- 图片拖拽覆盖提示 -->
+      <div class="drop-overlay hidden" id="aiDropOverlay">
+        <span>松开上传参考图 · 自动提取色板并进入以图建模</span>
+      </div>
+
+      <!-- 已上传参考图微预览条 -->
+      <div class="img-preview-bar hidden" id="imgPreviewBar">
+        <img id="imgPreviewThumb" alt="参考图预览" />
+        <div class="img-preview-meta">
+          <div class="img-preview-name" id="imgPreviewName">参考图</div>
+          <div class="img-preview-swatches" id="imgPreviewSwatches"></div>
+        </div>
+        <button type="button" class="circle-close tiny" id="btnClearImg" title="移除图片">×</button>
+      </div>
+
+      <form class="chat-input-bar" id="chatForm">
+        <input type="file" id="chatImageFile" accept="image/*" class="hidden" />
+        <button type="button" class="attach-circle" id="btnAttachImg" title="上传参考图（支持拖拽以图建模）">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </button>
+        <input type="text" id="chatInput" placeholder="输入家具/风格指令，或拖入参考图以图建模..." autocomplete="off" />
+        <button type="submit" class="send-circle" aria-label="发送">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- 点击构件后左下角弹出的精致 Apple 锁定详情卡（默认隐藏） -->
+  <div class="pinned-sheet glass-surface hidden" id="pinnedDrawer">
+    <div class="pinned-head">
+      <div>
+        <span class="pinned-tag" id="pinZone">分区</span>
+        <h3 id="pinTitle">构件名称</h3>
+      </div>
+      <button class="circle-close" id="btnClosePin">×</button>
+    </div>
+    <div class="pinned-body" id="pinBody"></div>
+    <div class="pinned-foot">
+      <button class="glass-btn danger hidden" id="btnDeleteSelected">删除构件</button>
+      <button class="glass-btn" id="btnEditNote">编辑工艺备注</button>
+      <button class="glass-btn solid" id="btnAskSelected">问 AI 详情</button>
+    </div>
+  </div>
+
+  <!-- 光标跟随 Apple Quick Look 风格工艺备注微卡片 -->
+  <div class="hover-card glass-surface hidden" id="hoverCard">
+    <div class="hc-head">
+      <span class="hc-title" id="hcTitle">构件</span>
+      <span class="hc-tag" id="hcTag">分区</span>
+    </div>
+    <div class="hc-rows" id="hcRows"></div>
+    <div class="hc-tip">点击锁定并可编辑工艺备注</div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast glass-surface hidden" id="toastBar"></div>
+
+  <!-- 大图灯箱 -->
+  <div class="modal-backdrop hidden" id="lightboxModal">
+    <div class="lightbox-card glass-surface">
+      <div class="lightbox-head">
+        <div>
+          <strong id="lbTitle">写实效果图</strong>
+          <span id="lbTag" class="lb-tag"></span>
+        </div>
+        <button class="circle-close" id="btnCloseLb">×</button>
+      </div>
+      <img id="lbImg" src="" alt="Cycles 写实预览" />
+    </div>
+  </div>
+
+  <!-- 多模型配置弹窗 -->
+  <div class="modal-backdrop hidden" id="aiModal">
+    <div class="dialog-card glass-surface">
+      <div class="dialog-head">
+        <h3>多模型引擎与 API 设置</h3>
+        <button class="circle-close" id="btnCloseAiModal">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">支持按模型槽位独立配置并保存。默认使用「零 Key 本地建筑智能引擎」开箱即用；填入任意云端或本机 Ollama API 即可启用云端视觉多模态建模。</p>
+        <label class="field">
+          <span>选择配置槽位</span>
+          <select id="cfgSlotSelect"></select>
+        </label>
+        <div class="slot-desc-box" id="cfgSlotDesc"></div>
+        <label class="field"><span>API Base URL</span><input type="text" id="cfgBaseUrl" placeholder="https://api.deepseek.com/v1" /></label>
+        <label class="field"><span>模型名称（Model ID）</span><input type="text" id="cfgModel" placeholder="deepseek-chat" /></label>
+        <label class="field"><span>API Key（本地加密持久化于工作台配置）</span><input type="password" id="cfgApiKey" placeholder="留空表示不修改或本地免 Key 模式" /></label>
+        <label class="pop-check">
+          <input type="checkbox" id="cfgVision" checked />
+          <span>支持多模态视觉识图（image_url）</span>
+        </label>
+      </div>
+      <div class="dialog-foot">
+        <button class="glass-btn" id="btnUseLocalEngine">切回零 Key 本地引擎</button>
+        <button class="glass-btn solid" id="btnSaveAiCfg">保存并设为当前模型</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建自定义 Skill 弹窗 -->
+  <div class="modal-backdrop hidden" id="skillModal">
+    <div class="dialog-card glass-surface">
+      <div class="dialog-head">
+        <h3>新建自定义建模 Skill</h3>
+        <button class="circle-close" id="btnCloseSkillModal">×</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field"><span>Skill 名称</span><input type="text" id="skName" placeholder="例如：极简书房静谧阅读氛围" /></label>
+        <div class="cf-row">
+          <label class="field" style="flex:1"><span>分类</span><input type="text" id="skCategory" value="自定义建模" /></label>
+          <label class="field" style="width:90px"><span>图标</span><input type="text" id="skIcon" value="🧩" /></label>
+        </div>
+        <label class="field"><span>功能简介</span><input type="text" id="skDesc" placeholder="一句话说明这个 Skill 做什么" /></label>
+        <label class="field"><span>提示词模板（触发时发给 AI 引擎）</span><textarea id="skPrompt" rows="3" placeholder="例如：请切到书房视角，放一个1.5m哑黑钢架书架并开启夜间暖光模式。"></textarea></label>
+      </div>
+      <div class="dialog-foot">
+        <button class="glass-btn" id="btnCancelSkill">取消</button>
+        <button class="glass-btn solid" id="btnSaveSkill">保存 Skill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MCP 配置弹窗 -->
+  <div class="modal-backdrop hidden" id="mcpModal">
+    <div class="dialog-card glass-surface">
+      <div class="dialog-head">
+        <h3>本地 MCP 协同服务</h3>
+        <button class="circle-close" id="btnCloseMcpModal">×</button>
+      </div>
+      <div class="dialog-body">
+        <p class="dialog-desc">底层托管 <code>newera.exe serve</code>，支持 Antigravity / Claude / Cursor 实时接入协同编辑，亦可一键导出标准 <code>SKILL.md</code>。</p>
+        <pre class="code-box" id="mcpCodeBox"></pre>
+        <div class="mcp-actions">
+          <button class="glass-btn" id="btnCopyMcp">复制 JSON</button>
+          <button class="glass-btn" id="btnExportSkillFromMcp">导出 SKILL.md</button>
+          <button class="glass-btn solid" id="btnTestMcp">测试调用</button>
+        </div>
+        <pre class="code-box hidden" id="mcpTestOut"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- 工艺备注编辑弹窗 -->
+  <div class="modal-backdrop hidden" id="noteModal">
+    <div class="dialog-card glass-surface">
+      <div class="dialog-head">
+        <h3 id="noteModalTitle">编辑工艺备注</h3>
+        <button class="circle-close" id="btnCloseNoteModal">×</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field"><span>材质与纹理</span><textarea id="editMat" rows="2"></textarea></label>
+        <label class="field"><span>隔音与结构参数</span><textarea id="editAcoustics" rows="2"></textarea></label>
+        <label class="field"><span>净空与扫地机说明</span><textarea id="editClearance" rows="2"></textarea></label>
+        <label class="field"><span>建筑设计说明</span><textarea id="editDesignNote" rows="3"></textarea></label>
+      </div>
+      <div class="dialog-foot">
+        <button class="glass-btn" id="btnCancelNote">取消</button>
+        <button class="glass-btn solid" id="btnSaveNote">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

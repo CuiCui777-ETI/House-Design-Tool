@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Local private secrets & API keys (NEVER commit)
+.env
+.env.local
+.env.*.local
+data/models_local.json
+data/workspace_state.json
+
+# Blender / Editor backups & OS junk
+*.blend1
+*.blend2
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

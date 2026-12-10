@@ -1,0 +1,105 @@
+{
+  "version": "3.0",
+  "activeModelId": "local_engine",
+  "models": [
+    {
+      "id": "local_engine",
+      "name": "零 Key 本地建筑智能引擎（默认）",
+      "provider": "local",
+      "badge": "默认 · 零配置",
+      "baseUrl": "local://newera-engine",
+      "model": "newera-architect-v3",
+      "altModels": [
+        "newera-architect-v3"
+      ],
+      "apiKey": "",
+      "supportsVision": true,
+      "requiresKey": false,
+      "description": "内置多模态中文家装与家具参数化解析引擎：自动解析参考图主色板/明暗特征（imageMeta）与中文尺寸材质描述，即时生成 3D 参数化家具、切换风格材质并联动本地 MCP。"
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek Chat",
+      "provider": "deepseek",
+      "badge": "中文推理强",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "model": "deepseek-chat",
+      "altModels": [
+        "deepseek-chat",
+        "deepseek-reasoner"
+      ],
+      "apiKey": "",
+      "supportsVision": false,
+      "requiresKey": true,
+      "description": "高性价比中文建筑规范推理与结构化 JSON 指令生成；附带参考图时后端自动注入提取的色板与明暗特征。"
+    },
+    {
+      "id": "openai_gpt4o",
+      "name": "OpenAI GPT-4o 视觉",
+      "provider": "openai",
+      "badge": "原生视觉",
+      "baseUrl": "https://api.openai.com/v1",
+      "model": "gpt-4o",
+      "altModels": [
+        "gpt-4o",
+        "gpt-4o-mini",
+        "gpt-4.1"
+      ],
+      "apiKey": "",
+      "supportsVision": true,
+      "requiresKey": true,
+      "description": "顶级多模态视觉识图（image_url），直接从参考图提取建筑风格、材质肌理与单件家具几何比例。"
+    },
+    {
+      "id": "gemini_vision",
+      "name": "Gemini 2.5 Pro / Flash 视觉",
+      "provider": "gemini",
+      "badge": "多模态旗舰",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "model": "gemini-2.5-flash",
+      "altModels": [
+        "gemini-2.5-flash",
+        "gemini-2.5-pro"
+      ],
+      "apiKey": "",
+      "supportsVision": true,
+      "requiresKey": true,
+      "description": "通过 Gemini OpenAI 兼容端点直连，超长上下文建筑规范审校、多模态识图建模与空间美学诊断。"
+    },
+    {
+      "id": "claude_gateway",
+      "name": "Claude 兼容网关",
+      "provider": "claude",
+      "badge": "设计审美强",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "model": "anthropic/claude-sonnet-4",
+      "altModels": [
+        "anthropic/claude-sonnet-4",
+        "anthropic/claude-3.7-sonnet",
+        "claude-sonnet-4-20250514"
+      ],
+      "apiKey": "",
+      "supportsVision": true,
+      "requiresKey": true,
+      "description": "通过 OpenRouter / OneAPI 等 OpenAI 兼容网关接入 Claude 视觉模型，现代建筑美学品味与结构化输出稳定。"
+    },
+    {
+      "id": "ollama_local",
+      "name": "本地 Ollama / LM Studio",
+      "provider": "ollama",
+      "badge": "离线私有",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "model": "qwen2.5vl:7b",
+      "altModels": [
+        "qwen2.5vl:7b",
+        "llama3.2-vision",
+        "qwen2.5:14b",
+        "lmstudio-community/Qwen2.5-VL-7B-Instruct"
+      ],
+      "apiKey": "ollama",
+      "supportsVision": true,
+      "requiresKey": false,
+      "description": "直连本机 Ollama (11434) 或 LM Studio (1234) OpenAI 兼容服务，完全离线隐私多模态建模。"
+    }
+  ]
+}

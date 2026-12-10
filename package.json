@@ -1,0 +1,27 @@
+{
+  "name": "newera-3d-ai-studio",
+  "version": "3.2.0",
+  "description": "新纪元 3D · 中文多模态 AI 家装与家具建模工作台（Apple Liquid Glass 极简 UI · 现代包豪斯全景大阳台 · 图片/字词建模 · 多模型与 Skill 系统 · Blender Cycles 写实渲染）",
+  "license": "MIT",
+  "author": "CuiCui777-ETI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "check": "node -c server.js && node -c public/app.js"
+  },
+  "keywords": [
+    "3d-interior-design",
+    "ai-modeling",
+    "threejs",
+    "blender-cycles",
+    "bauhaus",
+    "mcp",
+    "multimodal-ai",
+    "floor-plan",
+    "smart-home"
+  ],
+  "dependencies": {
+    "three": "^0.169.0"
+  }
+}

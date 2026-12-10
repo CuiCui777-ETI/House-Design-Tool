@@ -1,0 +1,229 @@
+{
+  "version": "3.0",
+  "skills": [
+    {
+      "id": "img_to_style",
+      "name": "以图生风格与材质",
+      "category": "多模态建模",
+      "icon": "🎨",
+      "builtin": true,
+      "requires_image": true,
+      "tags": [
+        "参考图",
+        "风格迁移",
+        "材质色板"
+      ],
+      "description": "提取上传参考图的主色板、明度与冷暖氛围，一键匹配并下发全屋 3D PBR 风格改色与昼夜灯光指令。",
+      "prompt_template": "请分析我上传的参考图色板、材质质感与空间光影氛围，为当前现代包豪斯全屋匹配最契合的基础视觉风格（bauhaus_bw / ando_concrete / wabi_microcement / cyber_steel），并输出材质替换说明与 apply_style / set_night 执行指令。",
+      "default_actions": [
+        {
+          "type": "apply_style",
+          "styleKey": "bauhaus_bw",
+          "style": "bauhaus_bw"
+        },
+        {
+          "type": "camera",
+          "id": "living",
+          "view": "living"
+        }
+      ],
+      "mcp_hint": "可结合 newera MCP `home(detail='summary')` 核验材质切换后的空间明暗对比与照度均匀度。"
+    },
+    {
+      "id": "img_to_furniture",
+      "name": "以图生成单件家具",
+      "category": "多模态建模",
+      "icon": "🪑",
+      "builtin": true,
+      "requires_image": true,
+      "tags": [
+        "参考图",
+        "参数化家具",
+        "无碰撞摆位"
+      ],
+      "description": "结合参考图外观色系、比例与文字尺寸，自动生成可放置的参数化 3D 家具对象并校验 ≥150mm 扫地机净空与碰撞。",
+      "prompt_template": "请根据参考图的造型配色与我的文字描述，生成一件可直接放入当前 3D 户型的参数化家具对象（含房间归属、无碰撞坐标 pos、合理长宽高 size、材质纹理、≥150mm 离地净空备注与工艺说明），并通过 add_furniture + camera + highlight 立即呈现。",
+      "default_actions": [
+        {
+          "type": "camera",
+          "id": "living",
+          "view": "living"
+        }
+      ],
+      "mcp_hint": "生成后可通过 newera MCP `furniture` / `ergonomics` 校验新增家具是否阻塞走廊或门扇。"
+    },
+    {
+      "id": "text_to_furniture",
+      "name": "字词快速摆件建模",
+      "category": "参数化建模",
+      "icon": "✨",
+      "builtin": true,
+      "requires_image": false,
+      "tags": [
+        "一句话建模",
+        "自定义尺寸",
+        "光标备注"
+      ],
+      "description": "一句话描述房间、名称、长宽高尺寸、材质与悬空高度（如“在南阳台放一把1.6m哑黑不锈钢包豪斯躺椅，离地180mm”），即刻在 3D 中生成。",
+      "prompt_template": "在南向全景阳台中央留白区放一把 0.85m×1.55m×0.72m 镀铬钢管哑黑马鞍皮包豪斯躺椅，离地180mm方便扫地机通行，并附带完整光标工艺备注。",
+      "default_actions": [
+        {
+          "type": "camera",
+          "id": "balcony",
+          "view": "balcony"
+        }
+      ],
+      "mcp_hint": "通过 `/api/spec/furniture` 持久化自定义构件，并可同步至 `http://127.0.0.1:7878/mcp`。"
+    },
+    {
+      "id": "balcony_panorama_tour",
+      "name": "全景视野与阳台优化",
+      "category": "空间视野",
+      "icon": "🌅",
+      "builtin": true,
+      "requires_image": false,
+      "tags": [
+        "南向全景阳台",
+        "隐形洗烘",
+        "无遮挡视野"
+      ],
+      "description": "展开 6.3m 无下轨口袋玻璃门并切至南向全景大阳台与客厅一体化视野，解析西端隐形口袋门立式洗烘塔与东端通顶杂物收纳柜。",
+      "prompt_template": "请打开客厅与阳台之间的全景无下轨口袋玻璃门，切至南向全景大阳台一体化视野，详细展示西端隐形立式上下叠放洗烘塔、东端隐形通顶杂物柜与中央 10.1m 阳光休闲留白区。",
+      "default_actions": [
+        {
+          "type": "camera",
+          "id": "balcony",
+          "view": "balcony"
+        },
+        {
+          "type": "set_balcony_door",
+          "value": true,
+          "open": true
+        },
+        {
+          "type": "set_night",
+          "value": false
+        }
+      ],
+      "mcp_hint": "调用 newera MCP `home(detail='rooms')` 核验阳台与客厅联通净宽及无下轨零高差门槛。"
+    },
+    {
+      "id": "ergonomics_robot_audit",
+      "name": "全屋人体工学与扫地机体检",
+      "category": "规范审计",
+      "icon": "🤖",
+      "builtin": true,
+      "requires_image": false,
+      "tags": [
+        "人体工学",
+        "扫地机通道",
+        "零穿行客卫"
+      ],
+      "description": "开启全屋扫地机净空通道覆盖层，全面核验走廊净宽 ≥1.30m、零穿行 T 形三分离客卫、U 形衣帽间过道、≥150mm 悬空与 6mm 薄地毯越障。",
+      "prompt_template": "请对当前户型执行全屋人体工学与扫地机器人通行规范体检：逐项检查主走廊净宽、入户通道、T形三分离零穿行客卫、U形衣帽间中央通道、全屋 ≥150mm 悬空与 6mm 薄地毯越障，并高亮上下水扫地机基站。",
+      "default_actions": [
+        {
+          "type": "toggle_clearance_overlay",
+          "value": true
+        },
+        {
+          "type": "camera",
+          "id": "dining",
+          "view": "dining"
+        },
+        {
+          "type": "highlight",
+          "id": "f_sideboard_robot"
+        }
+      ],
+      "mcp_hint": "推荐同时调用 newera MCP `ergonomics` 工具获取底层几何碰撞与通道审计报告。"
+    },
+    {
+      "id": "lighting_day_night_master",
+      "name": "无主灯昼夜布光大师",
+      "category": "光影氛围",
+      "icon": "💡",
+      "builtin": true,
+      "requires_image": false,
+      "tags": [
+        "无主灯",
+        "昼夜对比",
+        "感应弱光"
+      ],
+      "description": "一键演示昼夜散灯切换：双排极窄磁吸轨道防眩射灯、10.1m 落地窗 3000K 洗帘灯带、抽拉电视柜微光与 U 形透明衣柜开门弱光感应。",
+      "prompt_template": "请切换至夜间无主灯散灯模式，展开抽拉电视柜与 U 形透明衣柜开门 3000K 弱光感应灯带，为我讲解客厅、南向全景阳台与卧室的色温层次与防眩设计。",
+      "default_actions": [
+        {
+          "type": "set_night",
+          "value": true
+        },
+        {
+          "type": "set_tv_drawer",
+          "value": true,
+          "open": true
+        },
+        {
+          "type": "set_closet_open",
+          "value": true,
+          "open": true
+        },
+        {
+          "type": "camera",
+          "id": "living",
+          "view": "living"
+        }
+      ],
+      "mcp_hint": "可结合 newera MCP `lighting` 校验各功能区照度与显色指数（3000K~4500K Ra≥97）。"
+    },
+    {
+      "id": "export_external_skill",
+      "name": "一键导出外部平台 SKILL.md",
+      "category": "平台生态",
+      "icon": "📦",
+      "builtin": true,
+      "requires_image": false,
+      "tags": [
+        "SKILL.md",
+        "Claude",
+        "Cursor",
+        "Antigravity"
+      ],
+      "description": "将当前工作台的全部 3D 建模能力、户型数据规范、REST API 契约与本地 MCP 指令一键导出为可直接放入 Claude / Cursor / Antigravity / ChatGPT 的标准 SKILL.md 文件。",
+      "prompt_template": "请将当前『新纪元 3D 中文 AI 家装工作台』的全部建模能力、户型空间规范、Actions 指令协议与本地 MCP 接入方式导出为标准 SKILL.md 文件。",
+      "default_actions": [
+        {
+          "type": "export_skill_md"
+        }
+      ],
+      "mcp_hint": "导出的 SKILL.md 内含完整 `http://127.0.0.1:7878/mcp` 与 `http://127.0.0.1:3888/api/*` 调用范式。"
+    },
+    {
+      "id": "cycles_photoreal_render",
+      "name": "一键 Cycles 写实出图",
+      "category": "写实渲染",
+      "icon": "📸",
+      "builtin": true,
+      "requires_image": false,
+      "tags": [
+        "Blender 4.2.9",
+        "Cycles",
+        "AgX光线追踪"
+      ],
+      "description": "调用本机便携版 Blender 4.2.9 Cycles 光线追踪引擎（AgX 色彩管理），对指定机位执行高采样率写实出图并切至成片画廊。",
+      "prompt_template": "请触发 Blender 4.2.9 Cycles 写实渲染引擎，渲染南向全景大阳台与客厅一体化视野的高清写实效果图，并切换到写实成片画廊查看进度。",
+      "default_actions": [
+        {
+          "type": "trigger_render",
+          "shot": "09_panoramic_balcony",
+          "view": "balcony",
+          "samples": 64
+        },
+        {
+          "type": "switch_tab",
+          "tab": "gallery"
+        }
+      ],
+      "mcp_hint": "通过 `POST /api/render` 异步调度 `scripts/build_blender_house.py`，并通过 `GET /api/renders` 轮询进度。"
+    }
+  ]
+}
