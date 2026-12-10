@@ -1,7 +1,7 @@
 {
   "name": "house-design-tool",
   "version": "3.2.0",
-  "description": "本地中文 3D 室内与房型设计工具，基于 3D New Era AI 改写，支持 Three.js 实时漫游、拖图/对话加家具、多套房型风格预设和 Blender Cycles 渲染",
+  "description": "Local 3D residential layout and interior modeling workbench built on Three.js, 3D New Era AI, and Blender Cycles, with Chinese UI, multimodal AI modeling, and starter presets.",
   "license": "MIT",
   "author": "CuiCui777-ETI",
   "main": "server.js",
