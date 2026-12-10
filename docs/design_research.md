@@ -1,8 +1,8 @@
 # 现代包豪斯全景视野升级与多模态 AI 家具建模平台调研设计报告
 
-> **版本**：V3 旗舰升级调研规范  
-> **适用项目**：新纪元 3D 中文版（`newera-3d-ai-studio`）  
-> **架构模块**：空间建筑与 Blender Cycles 渲染、多模态 AI / 多模型 / Skill 后端、Apple/Google 极简空间 UI 与 Three.js 前端
+> **版本**：V3 调研与设计记录  
+> **适用项目**：House-Design-Tool（新纪元 3D 中文版）  
+> **涉及部分**：空间建筑与 Blender Cycles 渲染、多模态 AI / 多模型 / Skill 后端、极简空间 UI 与 Three.js 前端
 
 ---
 

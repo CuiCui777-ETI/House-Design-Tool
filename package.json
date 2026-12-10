@@ -1,7 +1,7 @@
 {
-  "name": "newera-3d-ai-studio",
+  "name": "house-design-tool",
   "version": "3.2.0",
-  "description": "新纪元 3D · 中文多模态 AI 家装与家具建模工作台（Apple Liquid Glass 极简 UI · 现代包豪斯全景大阳台 · 图片/字词建模 · 多模型与 Skill 系统 · Blender Cycles 写实渲染）",
+  "description": "本地中文 3D 室内与房型设计工具，基于 3D New Era AI 改写，支持 Three.js 实时漫游、拖图/对话加家具、多套房型风格预设和 Blender Cycles 渲染",
   "license": "MIT",
   "author": "CuiCui777-ETI",
   "main": "server.js",
